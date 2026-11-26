@@ -1,0 +1,14 @@
+---
+import '../styles/global.css';
+interface Props { lang: 'en'|'zh'; title: string; description: string; alternates?: {lang:string; href:string; label:string}[]; jsonLd?: Record<string, unknown>[] }
+const {lang,title,description,alternates,jsonLd=[]}=Astro.props;
+const origin='https://piuraplazadearmas.com';
+const canonical=new URL(Astro.url.pathname,origin).href;
+const zh=lang==='zh';
+const language=zh?'zh-Hans':'en';
+const graph={'@context':'https://schema.org','@graph':[{ '@type':'WebPage', '@id':`${canonical}#webpage`,url:canonical,name:title,description,inLanguage:language },...jsonLd]};
+---
+<!doctype html><html lang={language}><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/><title>{title}</title><meta name="description" content={description}/><meta name="robots" content="index,follow,max-image-preview:large"/><meta property="og:type" content="article"/><meta property="og:title" content={title}/><meta property="og:description" content={description}/><meta property="og:url" content={canonical}/><meta property="og:locale" content={zh ? "zh_CN" : "en_US"}/><meta name="twitter:card" content="summary"/><link rel="canonical" href={canonical}/>{alternates?.map(a=><link rel="alternate" hreflang={a.lang} href={`${origin}${a.href}`}/>)}{alternates && <link rel="alternate" hreflang="x-default" href={`${origin}${alternates[0].href}`}/>}<link rel="icon" href="/favicon.svg"/><script is:inline type="application/ld+json" set:html={JSON.stringify(graph)}></script></head>
+<body><header class="bg-[#14241d] text-white"><div class="shell flex min-h-20 items-center justify-between gap-4"><a href={`/${lang}/`} aria-label={zh?'周边指南首页':'Nearby guide home'} class="rounded-md bg-[#fffaf1] px-3 py-2"><img src="/logo.svg" alt="Plaza de Armas Piura" width="210" height="54" class="h-11 w-auto"/></a><nav aria-label={zh?'导航':'Navigation'} class="flex flex-wrap gap-4 text-sm font-bold"><a href={`/${lang}/`}>{zh?'周边地点':'Nearby places'}</a></nav></div></header>
+<main>{alternates && <nav aria-label={zh?'语言':'Language'} class="shell flex flex-wrap gap-4 pt-6 text-sm">{alternates.map(a=><a href={a.href} hreflang={a.lang} class="underline">{a.label}</a>)}</nav>}<slot /></main>
+<footer class="bg-[#172a20] py-12 text-[#d5ddd4]"><div class="shell"><img src="/logo.svg" alt="Plaza de Armas Piura" width="210" height="54" class="h-12 w-auto rounded bg-[#fffaf1] p-1"/><p class="mt-5 max-w-2xl text-sm leading-6">{zh?'独立、非官方的游客指南。请向各地点管理方确认开放与进入条件。':'An independent, unofficial visitor guide. Confirm opening and access conditions with each place.'}</p><p class="mt-4 text-sm"><a class="underline" href="/#privacidad" hreflang="es-PE">{zh?'隐私与使用说明（西班牙语）':'Privacy and use (Spanish)'}</a> · <a class="underline" href="/#fuentes" hreflang="es-PE">{zh?'原站资料与署名（西班牙语）':'Original site sources and credits (Spanish)'}</a></p></div></footer></body></html>

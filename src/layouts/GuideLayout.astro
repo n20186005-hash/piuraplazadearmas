@@ -16,10 +16,11 @@ interface Props {
   jsonLd: Record<string, unknown>[];
   dateModified: string;
   mapUrl?: string;
+  alternates?: { lang: string; href: string; label: string }[];
   hero?: { src: string; alt: string; credit: string; page: string };
 }
 
-const { title, description, eyebrow, h1, lead, crumbs, jsonLd, dateModified, hero, mapUrl } = Astro.props;
+const { title, description, eyebrow, h1, lead, crumbs, jsonLd, dateModified, hero, mapUrl, alternates } = Astro.props;
 
 const siteOrigin = Astro.site ?? new URL('https://piuraplazadearmas.com');
 const siteUrl = siteOrigin.href.replace(/\/$/, '');
@@ -119,7 +120,7 @@ const navItems = [
     <meta name="ICBM" content={`${latitude}, ${longitude}`} />
     <title>{title}</title>
     <link rel="canonical" href={canonical} />
-    <link rel="alternate" hreflang="es-PE" href={canonical} />
+    {alternates ? alternates.map((a) => <link rel="alternate" hreflang={a.lang} href={`${siteUrl}${a.href}`} />) : <link rel="alternate" hreflang="es-PE" href={canonical} />}
     <link rel="alternate" hreflang="x-default" href={canonical} />
     <meta property="og:type" content="article" />
     <meta property="og:locale" content="es_PE" />
@@ -172,6 +173,7 @@ const navItems = [
               </>
             ))}
           </nav>
+          {alternates && <nav aria-label="Idioma" class="mb-6 flex flex-wrap gap-4 text-sm">{alternates.map((a) => <a href={a.href} hreflang={a.lang} class="underline">{a.label}</a>)}</nav>}
           <span class="eyebrow text-[#eaa464]">{eyebrow}</span>
           <h1 class="serif mt-4 max-w-[20ch] text-[clamp(2.4rem,6.4vw,5.4rem)] leading-[.92] tracking-[-.045em]">{h1}</h1>
           <p class="mt-6 max-w-2xl text-lg leading-8 text-white/82">{lead}</p>

@@ -1,0 +1,12 @@
+---
+import LocalizedLayout from '../../layouts/LocalizedLayout.astro';
+import { places } from '../../data/nearby';
+export function getStaticPaths(){return [{params:{lang:'en'}},{params:{lang:'zh'}}];}
+const lang=Astro.params.lang as 'en'|'zh'; const zh=lang==='zh';
+const title=zh?'皮乌拉周边地点指南':'Places near Piura: visitor guides';
+const description=zh?'从皮乌拉出发，了解卡塔考斯商业街和纳里瓦拉遗址博物馆。':'Explore Calle Comercio in Catacaos and the Narihualá Site Museum from Piura.';
+---
+<LocalizedLayout {lang} {title} {description}>
+<section class="bg-[#172a20] py-20 text-white"><div class="shell"><span class="eyebrow text-[#eaa464]">Plaza de Armas Piura</span><h1 class="serif mt-4 text-[clamp(2.4rem,6vw,5rem)]">{title}</h1><p class="mt-6 max-w-2xl text-lg leading-8">{description}</p><p class="mt-4 text-sm">{zh?'其他原有专题目前仅有西班牙语。':'Other existing guides are currently available in Spanish only.'}</p><nav aria-label={zh?'语言':'Language'} class="mt-6 flex gap-4"><a href="/" hreflang="es-PE" class="underline">Español</a><a href={zh?'/en/':'/zh/'} hreflang={zh?'en':'zh-Hans'} class="underline">{zh?'English':'简体中文'}</a></nav></div></section>
+<section class="bg-[#fffaf1] py-20"><div class="shell"><h2 class="section-title">{zh?'两个独立地点':'Two separate places'}</h2><div class="mt-10 grid gap-5 md:grid-cols-2">{Object.entries(places).map(([slug,place])=><a class="card rounded-[1.6rem] p-7" href={`/${lang}/${slug}/`}><h3 class="serif text-2xl">{place[lang].name}</h3><p class="mt-3 leading-7 text-[#6e655b]">{place[lang].lead}</p></a>)}</div></div></section>
+</LocalizedLayout>

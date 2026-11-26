@@ -134,6 +134,13 @@ const guideGroups = [
     ],
   },
   {
+    label: 'Alrededores de Piura',
+    items: [
+      { href: '/calle-comercio-catacaos/', title: 'Calle Comercio de Catacaos', text: 'Artesanía, acceso y traslado desde Piura.' },
+      { href: '/museo-narihuala-catacaos/', title: 'Museo de Sitio de Narihualá', text: 'Salas, ubicación y visita al museo de Catacaos.' },
+    ],
+  },
+  {
     label: 'Comer, descansar y servicios',
     items: [
       { href: '/restaurantes-cerca-plaza-de-armas-piura/', title: 'Restaurantes cerca', text: 'Cómo elegir dónde comer sin una lista no verificada: qué comprobar antes de sentarte.' },
@@ -626,9 +633,10 @@ const jsonLdGraph = {
       <section id="guias" class="bg-[#fffaf1] py-24 md:py-32">
         <div class="shell">
           <div class="max-w-3xl">
+            <nav aria-label="Idioma" class="mb-6 flex gap-4 text-sm font-bold"><a href="/en/" hreflang="en" class="underline">English</a><a href="/zh/" hreflang="zh-Hans" class="underline">简体中文</a></nav>
             <span class="eyebrow">Guías de la plaza</span>
             <h2 class="section-title">Guías detalladas de la {attractionFullName}</h2>
-            <p class="section-lead">Cuarenta páginas para resolver antes, durante y después de la visita, agrupadas por tema.</p>
+            <p class="section-lead">Guías para resolver antes, durante y después de la visita, agrupadas por tema.</p>
             <p class="section-copy mt-6">Cada guía responde una pregunta concreta y cita su fuente. Ninguna repite esta página: si buscas dónde está, empieza por ubicación; si buscas cómo orientarte, abre el mapa.</p>
           </div>
           <div class="mt-12 space-y-14">

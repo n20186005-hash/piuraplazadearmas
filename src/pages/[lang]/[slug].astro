@@ -1,0 +1,18 @@
+---
+import LocalizedLayout from '../../layouts/LocalizedLayout.astro';
+import { places } from '../../data/nearby';
+export function getStaticPaths() { return (['en','zh'] as const).flatMap(lang => Object.keys(places).map(slug => ({params:{lang,slug}}))); }
+const lang=Astro.params.lang as 'en'|'zh';
+const slug=Astro.params.slug as keyof typeof places;
+const place=places[slug]; const p=place[lang]; const zh=lang==='zh';
+const alternates=[{lang:'es-PE',href:`/${slug}/`,label:'Español'},{lang:'en',href:`/en/${slug}/`,label:'English'},{lang:'zh-Hans',href:`/zh/${slug}/`,label:'简体中文'}];
+const other=slug==='calle-comercio-catacaos'?'museo-narihuala-catacaos':'calle-comercio-catacaos';
+const jsonLd=[{'@type':'Place',name:p.name,address:p.address,hasMap:place.map,sameAs:[place.source]},{'@type':'FAQPage',mainEntity:p.faq.map(([q,a])=>({'@type':'Question',name:q,acceptedAnswer:{'@type':'Answer',text:a}}))}];
+---
+<LocalizedLayout {lang} title={p.title} description={p.description} {alternates} {jsonLd}>
+<section class="bg-[#172a20] py-20 text-white"><div class="shell"><span class="eyebrow text-[#eaa464]">{p.eyebrow}</span><h1 class="serif mt-4 max-w-[20ch] text-[clamp(2.4rem,6.4vw,5.4rem)] leading-[.95]">{p.name}</h1><p class="mt-6 max-w-2xl text-lg leading-8">{p.lead}</p></div></section>
+<section class="bg-[#fffaf1] py-20 md:py-28"><div class="shell max-w-3xl"><h2 class="section-title">{zh?'了解这个地方':'About this place'}</h2><p class="section-copy mt-6">{p.intro}</p><p class="section-copy mt-4"><strong>{zh?'地址：':'Address: '}</strong>{p.address}{zh ? '。' : '.'} <a class="font-bold text-[#b9633e] underline" href={place.map} target="_blank" rel="noopener noreferrer">{zh?'在 Google 地图中查找 ↗':'Find this place on Google Maps ↗'}</a></p></div></section>
+<section class="bg-[#f5ead9] py-20 md:py-28"><div class="shell"><h2 class="section-title">{zh?'计划行程':'Plan your visit'}</h2><div class="mt-10 grid gap-5 md:grid-cols-3">{p.cards.map(([heading,body])=><article class="card rounded-[1.6rem] p-7"><h3 class="serif text-2xl">{heading}</h3><p class="mt-3 leading-7 text-[#6e655b]">{body}</p></article>)}</div><p class="section-copy mt-8">{zh?'还可以查看：':'Combine your trip with: '}<a class="font-bold text-[#b9633e] underline" href={`/${lang}/${other}/`}>{places[other][lang].name}</a>{zh ? '。' : '.'}</p></div></section>
+<section class="bg-[#fffaf1] py-20 md:py-28"><div class="shell grid gap-12 lg:grid-cols-[.7fr_1.3fr]"><h2 class="section-title">{zh?'常见问题':'Frequently asked questions'}</h2><div class="faq">{p.faq.map(([q,a])=><details><summary>{q}</summary><p>{a}</p></details>)}</div></div></section>
+<section class="bg-[#f5ead9] py-20"><div class="shell"><h2 class="section-title">{zh?'官方资料':'Official sources'}</h2><p class="section-copy mt-6"><a class="underline" href={place.source} target="_blank" rel="noopener noreferrer">{slug==='calle-comercio-catacaos'?'MINCETUR — ficha 367':'Ministerio de Cultura — Museo de Sitio de Narihualá'}</a> · {zh?'查阅于 2026 年 11 月 25 日':'Checked 25 November 2026'}</p>{slug==='museo-narihuala-catacaos' && <p class="section-copy mt-4"><a class="underline" href="https://target2.promperu.gob.pe/destinos/piura/localidad-artesanal-de-catacaos/sitio-arqueologico-de-narihuala" target="_blank" rel="noopener noreferrer">PROMPERÚ — {zh?'纳里瓦拉考古遗址距离参考':'Narihualá archaeological site distance reference'}</a></p>}</div></section>
+</LocalizedLayout>
