@@ -18,6 +18,12 @@ export default {
     if (!['GET','HEAD'].includes(request.method)) return new Response(null,{status:405,headers:{Allow:'GET, HEAD','Cache-Control':'no-store'}});
     const errors = ['/404', '/404/', '/404.html'];
     const response = errors.includes(url.pathname) ? null : await env.ASSETS.fetch(request);
+    if (url.pathname === '/_analytics/' && response?.status === 200) {
+      const headers = new Headers(response.headers);
+      headers.set('Cache-Control', 'no-store, no-transform');
+      headers.set('X-Robots-Tag', 'noindex, nofollow');
+      return new Response(request.method === 'HEAD' ? null : response.body, { status: 200, headers });
+    }
     if (response && response.status !== 404) return finish(response,request.method);
     // Cloudflare canonicalizes /404.html to /404; fetch its actual canonical asset.
     const errorURL = new URL('/404',url);

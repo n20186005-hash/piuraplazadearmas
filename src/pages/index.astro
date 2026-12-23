@@ -1,5 +1,6 @@
 ---
 import '../styles/global.css';
+import AnalyticsPreferences from '../components/AnalyticsPreferences.astro';
 
 const siteUrl = Astro.site ? Astro.site.href.replace(/\/$/, '') : 'https://piuraplazadearmas.com';
 const canonical = Astro.site ? new URL('/', Astro.site).href : undefined;
@@ -278,7 +279,7 @@ const organizationJsonLd = {
   '@type': 'Organization',
   '@id': `${siteUrl}/#organization`,
   name: `${attractionFullName} — Guía del visitante`,
-  description: 'Guía turística educativa independiente, no oficial y sin fines de lucro.',
+  description: 'Guía turística educativa independiente y no oficial.',
   url: siteUrl,
   logo: { '@type': 'ImageObject', url: `${siteUrl}/icons/icon-512.png` },
 };
@@ -750,7 +751,37 @@ const jsonLdGraph = {
           <a href={mapShortUrl} target="_blank" rel="noopener noreferrer" class="btn bg-[#fff8ec] text-[#7f3e2b]">Planear ruta ↗</a>
         </div>
       </section>
-      <section id="privacidad" class="bg-[#fffaf1] py-20"><div class="shell max-w-3xl"><span class="eyebrow">Privacidad y uso</span><h2 class="section-title">Cómo tratamos la privacidad en esta guía</h2><p class="section-copy mt-6">Este sitio ya no muestra una ventana emergente de cookies o analítica para navegar por la guía. El contenido principal, las fotos y la estructura informativa funcionan sin ese cuadro y sin depender de una acción del usuario para cerrarlo.</p><p class="section-copy mt-4">El iframe del mapa solicita contenido a Google de forma independiente. Google puede recibir datos técnicos de la solicitud según su propia política. Las fotos y los iconos se sirven desde este sitio, y los enlaces a fuentes o licencias llevan a otros proveedores. <a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer" class="underline">Política de Google</a>.</p><p class="section-copy mt-4">Cloudflare aloja el sitio y puede mantener registros del servicio o incluir un beacon de rendimiento/RUM separado. El modo PWA guarda páginas y recursos exitosos para uso sin conexión, por lo que puede conservar una versión anterior; vuelve a las fuentes actuales antes de viajar. <a href="https://developers.cloudflare.com/web-analytics/data-metrics/data-origin-and-collection/" target="_blank" rel="noopener noreferrer" class="underline">Información del proveedor</a>.</p><h3 class="serif mt-8 text-2xl">Alcance de esta guía</h3><p class="section-copy mt-4">Ofrecemos información educativa, sin representar al municipio, los museos ni los establecimientos. No vendemos entradas ni reservamos servicios. Los horarios y condiciones de cada lugar se consultan con su responsable. La finalidad sin fines de lucro no supone una declaración de registro como entidad benéfica. Las fotografías conservan las condiciones de sus autores y licencias enlazadas.</p><p class="section-copy mt-4">Revisión: 4 de noviembre de 2026.</p></div></section>
+      <section id="privacidad" class="bg-[#fffaf1] py-20">
+      <div class="shell max-w-3xl">
+        <span class="eyebrow">Privacidad y uso</span>
+        <h2 class="section-title">Cómo tratamos la privacidad en esta guía</h2>
+        <p class="section-copy mt-6">
+          Google Analytics es opcional y está desactivado de forma predeterminada. Si lo aceptas, Google puede
+          usar cookies de medición, como <code>_ga</code>, para distinguir visitas y recibir información sobre
+          las páginas que consultas y tu navegación. La etiqueta se configura con los permisos de publicidad
+          desactivados. Tu elección se guarda en el almacenamiento de este navegador.
+          Puedes cambiarla o retirarla en las <a href="#preferencias-analitica" class="underline">preferencias de analítica al pie de cada guía</a>.
+        </p>
+        <p class="section-copy mt-4">
+          El iframe del mapa solicita contenido a Google de forma independiente de las preferencias de analítica.
+          Google puede recibir datos técnicos de esa solicitud. Las fotos y los iconos se sirven desde este sitio.
+          <a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer" class="underline">Política de privacidad de Google</a>.
+        </p>
+        <p class="section-copy mt-4">
+          Cloudflare aloja el sitio y puede mantener registros del servicio o incluir un beacon de rendimiento por separado.
+          El modo PWA guarda páginas y recursos para usarlos sin conexión. Vuelve a consultar las fuentes antes de viajar.
+          <a href="https://developers.cloudflare.com/web-analytics/data-metrics/data-origin-and-collection/" target="_blank" rel="noopener noreferrer" class="underline">Información de Cloudflare</a>.
+        </p>
+        <h3 class="serif mt-8 text-2xl">Alcance de esta guía</h3>
+        <p class="section-copy mt-4">
+          Ofrecemos información educativa independiente. Los horarios y las condiciones de visita se consultan con cada responsable.
+          La guía de alojamiento identifica el enlace de afiliación a Trip.com. Si reservas mediante ese enlace, podemos recibir
+          una comisión. Trip.com gestiona la reserva y aplica sus propias condiciones y política de privacidad. Las fotografías
+          conservan las condiciones de sus autores y sus licencias enlazadas.
+        </p>
+        <p class="section-copy mt-4">Revisión: 23 de diciembre de 2026.</p>
+      </div>
+    </section>
     </main>
 
     <footer class="bg-[#172a20] py-12 text-[#d5ddd4]">
@@ -758,7 +789,7 @@ const jsonLdGraph = {
         <div>
           <img src="/logo.svg" alt={attractionFullName} width="210" height="54" class="h-12 w-auto rounded bg-[#fffaf1] p-1" />
           <p class="mt-5 max-w-2xl text-sm leading-6 text-white/60">
-            Guía turística educativa independiente, no oficial y sin fines de lucro para orientar una visita al centro histórico de {cityName}. Verifica horarios, condiciones de acceso y servicios directamente con cada establecimiento antes de tu visita.
+            Guía turística educativa independiente y no oficial para orientar una visita al centro histórico de {cityName}. Verifica horarios, condiciones de acceso y servicios directamente con cada establecimiento antes de tu visita.
           </p>
           <address class="mt-4 not-italic text-sm leading-6 text-white/70">
             <strong class="text-white">{attractionFullName}</strong><br />
@@ -776,6 +807,7 @@ const jsonLdGraph = {
           <a href="#inicio" class="underline decoration-white/30 underline-offset-4 hover:text-white">Volver arriba ↑</a>
         </div>
       </div>
+      <AnalyticsPreferences />
     </footer>
     <script is:inline src="/analytics.js" defer></script>
   </body>

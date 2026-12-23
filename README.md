@@ -1,6 +1,6 @@
 # Plaza de Armas Piura
 
-Guía turística educativa independiente, no oficial y sin fines de lucro. Una página en español del Perú y una página compartida de error404, con el Astro estático, Tailwind y TypeScript originales. Sin servicio de reservas ni función meteorológica.
+Guía turística educativa independiente y no oficial, con Astro estático, Tailwind y TypeScript. La guía de alojamiento identifica un enlace de afiliación externo. Las reservas se gestionan con el proveedor.
 
 Versiones exactas: Node24.21.0, pnpm12.3.4 y las dependencias fijadas en package.json/pnpm-lock.yaml.
 

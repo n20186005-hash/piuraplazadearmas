@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Analítica</title>
+</head>
+<body>
+  <script>
+    (() => {
+      if (window.parent === window) return;
+
+      const id = 'G-HXM22WWPKP';
+      const disableKey = 'ga-disable-' + id;
+      const advertisingDenied = {
+        ad_storage: 'denied',
+        ad_user_data: 'denied',
+        ad_personalization: 'denied',
+      };
+      let tag;
+      window[disableKey] = true;
+      window.dataLayer = [];
+
+      function gtag() {
+        window.dataLayer.push(arguments);
+      }
+
+      function stop() {
+        window[disableKey] = true;
+        tag?.remove();
+        tag = undefined;
+        window.dataLayer.length = 0;
+      }
+
+      function start({ isAllowed, pageTitle, pageLocation, pageReferrer, queuePageView, onPageViewQueued }) {
+        if (tag || !isAllowed()) return;
+        window[disableKey] = false;
+        gtag('consent', 'default', { ...advertisingDenied, analytics_storage: 'denied' });
+        const script = document.createElement('script');
+        tag = script;
+        script.async = true;
+        script.referrerPolicy = 'origin';
+        script.src = 'https://www.googletagmanager.com/gtag/js?id=' + id;
+        script.addEventListener('load', () => {
+          if (tag !== script) return;
+          if (!isAllowed()) {
+            stop();
+            return;
+          }
+          gtag('consent', 'update', { ...advertisingDenied, analytics_storage: 'granted' });
+          gtag('js', new Date());
+          const page = { page_title: pageTitle, page_location: pageLocation, page_referrer: pageReferrer };
+          gtag('config', id, {
+            ...page,
+            send_page_view: false,
+            allow_google_signals: false,
+            allow_ad_personalization_signals: false,
+          });
+          if (queuePageView) {
+            gtag('event', 'page_view', { ...page, send_to: id });
+            onPageViewQueued();
+          }
+        }, { once: true });
+        script.addEventListener('error', () => {
+          if (tag === script) stop();
+        }, { once: true });
+        document.head.append(script);
+      }
+
+      window.piuraAnalytics = { start, stop };
+      window.addEventListener('pagehide', stop);
+    })();
+  </script>
+</body>
+</html>

@@ -1,5 +1,6 @@
 ---
 import '../styles/global.css';
+import AnalyticsPreferences from '../components/AnalyticsPreferences.astro';
 
 export interface Crumb {
   name: string;
@@ -44,7 +45,7 @@ const organizationJsonLd = {
   '@type': 'Organization',
   '@id': `${siteUrl}/#organization`,
   name: `${attractionFullName} — Guía del visitante`,
-  description: 'Guía turística educativa independiente, no oficial y sin fines de lucro.',
+  description: 'Guía turística educativa independiente y no oficial.',
   url: siteUrl,
   logo: { '@type': 'ImageObject', url: `${siteUrl}/icons/icon-512.png` },
 };
@@ -225,7 +226,7 @@ const navItems = [
         <div>
           <img src="/logo.svg" alt={attractionFullName} width="210" height="54" class="h-12 w-auto rounded bg-[#fffaf1] p-1" />
           <p class="mt-5 max-w-2xl text-sm leading-6 text-white/60">
-            Guía turística educativa independiente, no oficial y sin fines de lucro para orientar una visita al centro histórico de {cityName}. Verifica horarios, condiciones de acceso y servicios directamente con cada establecimiento antes de tu visita.
+            Guía turística educativa independiente y no oficial para orientar una visita al centro histórico de {cityName}. Verifica horarios, condiciones de acceso y servicios directamente con cada establecimiento antes de tu visita.
           </p>
           <address class="mt-4 not-italic text-sm leading-6 text-white/70">
             <strong class="text-white">{attractionFullName}</strong><br />
@@ -243,6 +244,7 @@ const navItems = [
           <a href="/" class="underline decoration-white/30 underline-offset-4 hover:text-white">Volver al inicio ↑</a>
         </div>
       </div>
+      <AnalyticsPreferences />
     </footer>
     <script is:inline src="/analytics.js" defer></script>
   </body>

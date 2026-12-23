@@ -1,0 +1,80 @@
+---
+interface Props {
+  lang?: 'es' | 'en' | 'zh';
+}
+
+const { lang = 'es' } = Astro.props;
+const labels = {
+  es: {
+    title: 'Analítica opcional',
+    description: 'Google Analytics usa cookies para medir el uso de la guía si das tu permiso.',
+    allow: 'Aceptar analítica',
+    deny: 'Rechazar o retirar el permiso',
+    off: 'Analítica desactivada.',
+    on: 'Permiso de analítica concedido.',
+    unavailable: 'El navegador no pudo guardar la elección. La analítica está desactivada en esta página.',
+  },
+  en: {
+    title: 'Optional analytics',
+    description: 'With your permission, Google Analytics uses cookies to measure how people use the guide.',
+    allow: 'Accept analytics',
+    deny: 'Decline or withdraw consent',
+    off: 'Analytics is off.',
+    on: 'Analytics consent granted.',
+    unavailable: 'Your browser could not save your choice. Analytics is off on this page.',
+  },
+  zh: {
+    title: '可选网站分析',
+    description: '经你同意后，Google Analytics 会使用 Cookie 统计指南的使用情况。',
+    allow: '同意网站分析',
+    deny: '拒绝或撤回同意',
+    off: '网站分析已关闭。',
+    on: '已同意网站分析。',
+    unavailable: '浏览器无法保存你的选择。当前页面的网站分析已关闭。',
+  },
+}[lang];
+---
+
+<div class="shell mt-8">
+  <fieldset
+    id="preferencias-analitica"
+    class="max-w-2xl rounded-xl border border-white/30 px-4 pb-4 text-sm leading-6"
+    aria-describedby="descripcion-analitica"
+    data-analytics-preferences
+    data-off={labels.off}
+    data-on={labels.on}
+    data-unavailable={labels.unavailable}
+    hidden
+  >
+    <legend class="px-2 font-bold text-white">{labels.title}</legend>
+    <p id="descripcion-analitica">{labels.description}</p>
+    <div class="mt-3 flex flex-wrap gap-2">
+      <button type="button" data-analytics-choice="granted" aria-pressed="false">{labels.allow}</button>
+      <button type="button" data-analytics-choice="denied" aria-pressed="false">{labels.deny}</button>
+    </div>
+    <p class="mt-2" role="status">{labels.off}</p>
+  </fieldset>
+</div>
+<script is:inline src="/analytics-consent.js" defer></script>
+
+<style>
+  button {
+    min-height: 44px;
+    padding: 0.375rem 0.75rem;
+    border: 1px solid #cddacd;
+    border-radius: 0.5rem;
+    color: #fff;
+    cursor: pointer;
+  }
+
+  button:hover,
+  button[aria-pressed='true'] {
+    background: #e2efe2;
+    color: #172a20;
+  }
+
+  button:focus-visible {
+    outline: 2px solid #fff;
+    outline-offset: 3px;
+  }
+</style>
