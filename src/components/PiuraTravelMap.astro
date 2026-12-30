@@ -1,0 +1,299 @@
+---
+import '../styles/global.css';
+import { copy, languages, mapPath, routes, sources, type MapLanguage } from '../data/piura-map';
+
+interface Props { lang: MapLanguage }
+const { lang } = Astro.props;
+const site = Astro.site!;
+const locale = languages.find((item) => item.lang === lang)!;
+const index = languages.findIndex((item) => item.lang === lang);
+const p = copy[lang];
+const canonical = new URL(mapPath(locale.prefix), site).href;
+const cover = new URL('/images/plaza-de-armas-piura-vista.jpg', site).href;
+const hotelName = 'LP Los Portales Hotel Piura';
+const hotelAffiliateUrl = 'https://www.trip.com/hotels/piura-hotel-detail-3106865/lp-los-portales-hotel-piura/?Allianceid=7974128&SID=300882170&trip_sub1=piuraplazadearmas&trip_sub3=D22536229';
+const localizedStops = new Set(['calle-comercio-catacaos', 'museo-narihuala-catacaos']);
+const langTag = (slug: string) => localizedStops.has(slug) ? locale.tag : 'es-PE';
+const stopPath = (slug: string) => `${localizedStops.has(slug) ? locale.prefix : ''}/${slug}/`;
+const questions = p.questions.map(([name, text]) => ({
+  '@type': 'Question', name, acceptedAnswer: { '@type': 'Answer', text },
+}));
+const graph = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    { '@type': 'WebPage', '@id': `${canonical}#page`, url: canonical, name: p.title,
+      description: p.description, inLanguage: locale.tag },
+    { '@type': 'BreadcrumbList', itemListElement: [
+      { '@type': 'ListItem', position: 1, name: p.home, item: new URL(p.homeHref, site).href },
+      { '@type': 'ListItem', position: 2, name: p.h1, item: canonical },
+    ] },
+    { '@type': 'FAQPage', '@id': `${canonical}#faq`, inLanguage: locale.tag, mainEntity: questions },
+  ],
+};
+const planningNames: Record<string, string> = {
+  weather: 'SENAMHI · Piura',
+  closures: 'Defensoría del Pueblo · Piura',
+  airport: 'Aeropuertos del Perú · Piura',
+  rural: 'MINCETUR · Narihualá',
+  travel: 'PROMPERÚ · Perú Travel',
+  entry: 'PROMPERÚ · Migraciones',
+  narihuala: 'Ministerio de Cultura · Narihualá',
+  iperu: 'MINCETUR · iPerú',
+  samu: 'DIRESA Piura · SAMU',
+  muni: 'Municipalidad Provincial de Piura',
+};
+---
+<!doctype html>
+<html lang={locale.tag}>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{p.title}</title>
+    <meta name="description" content={p.description} />
+    <meta name="robots" content="index,follow,max-image-preview:large" />
+    <link rel="canonical" href={canonical} />
+    {languages.map((item) => (
+      <link rel="alternate" hreflang={item.tag} href={new URL(mapPath(item.prefix), site).href} />
+    ))}
+    <link rel="alternate" hreflang="x-default" href={new URL(mapPath(''), site).href} />
+    <link rel="icon" href="/favicon.svg" />
+    <meta property="og:type" content="article" />
+    <meta property="og:site_name" content="Plaza de Armas Piura" />
+    <meta property="og:title" content={p.title} />
+    <meta property="og:description" content={p.description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:locale" content={locale.og} />
+    {languages.filter((item) => item.lang !== lang).map((item) => (
+      <meta property="og:locale:alternate" content={item.og} />
+    ))}
+    <meta property="og:image" content={cover} />
+    <meta property="og:image:alt" content={p.imageAlt} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={p.title} />
+    <meta name="twitter:description" content={p.description} />
+    <meta name="twitter:image" content={cover} />
+    <meta name="twitter:image:alt" content={p.imageAlt} />
+    <meta name="google-adsense-account" content="ca-pub-9279583389810634" />
+    <template data-adsense-disabled><script is:inline async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9279583389810634" crossorigin="anonymous"></script></template>
+    <script is:inline type="application/ld+json" set:html={JSON.stringify(graph)}></script>
+  </head>
+  <body class="travel-map">
+    <a class="skip-link" href="#map">{p.skip}</a>
+    <header class="map-header">
+      <div class="shell header-inner">
+        <a href={p.homeHref} aria-label={p.home}><img src="/logo.svg" width="210" height="54" alt="Plaza de Armas Piura" /></a>
+        <nav aria-label={p.language}>
+          {languages.map((item) => (
+            <a href={mapPath(item.prefix)} lang={item.tag} hreflang={item.tag}
+              aria-current={lang === item.lang ? 'page' : undefined}>{item.label}</a>
+          ))}
+        </nav>
+      </div>
+    </header>
+    <main class="shell">
+      <div class="intro">
+        <h1>{p.h1}</h1>
+        <p>{p.intro}</p>
+      </div>
+      <section id="map" aria-labelledby="map-title">
+        <h2 id="map-title">{p.map}</h2>
+        <nav class="legend" aria-label={p.jump}>
+          {routes.map((route) => (
+            <a href={`#${route.id}`} style={`--route: ${route.color}`}>
+              <span aria-hidden="true"></span>{route.title[index]}
+            </a>
+          ))}
+        </nav>
+        <div class="map-grid">
+          <figure>
+            <svg class="schematic" width="320" height="585" viewBox="0 0 320 585"
+                xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="schematic-description">
+              <title id="schematic-description">{p.svg}</title>
+              <rect width="320" height="585" rx="18" fill="#faf0d9" />
+              <path d="M23 141 Q59 100 118 122 T217 135 L257 192 Q228 213 251 247 T251 345 Q204 376 128 349 T24 286Z" fill="#f2e0be" />
+              <path d="M312 -10 Q279 56 302 105 T305 198 Q286 220 302 252 T297 320 Q294 362 260 390 T220 466 Q200 517 149 585"
+                fill="none" stroke="#9ac9d7" stroke-width="15" />
+              <path d="M23 430 Q36 362 81 360 T135 392 Q143 439 121 457 Q65 463 23 430Z" fill="#d7e2bc" />
+              <path d="M23 461 Q78 450 129 491 T111 574 H21Z" fill="#efdeae" />
+              <g fill="#273931" font-size="18" font-weight="700">
+                <path d="M37 69V36m-7 13 7-13 7 13" fill="none" stroke="#273931" stroke-width="2" />
+                <text x="37" y="29" text-anchor="middle">{p.geo[0]}</text>
+                <text x="151" y="150" text-anchor="middle">{p.geo[1]}</text>
+                <text x="283" y="96" text-anchor="end">{p.geo[2]}</text>
+                <text x="24" y="353">{p.geo[3]}</text>
+                <text x="23" y="463">{p.geo[4]}</text>
+                <text x="84" y="558">{p.geo[5]}</text>
+              </g>
+              {routes.map((route) => (
+                <g>
+                  <polyline points={route.stops.map((stop) => stop.point.join(',')).join(' ')}
+                    fill="none" stroke={route.color} stroke-width="4" stroke-linecap="round" stroke-dasharray="5 6" />
+                  {route.stops.map(({ id, point: [x, y] }) => (
+                    <g transform={`translate(${x} ${y})`}>
+                      <circle r="14" fill={route.color} stroke="#fffaf1" stroke-width="2" />
+                      <text x="0" y="0" dy=".34em" text-anchor="middle" fill="white" font-size="18" font-weight="750">{id}</text>
+                    </g>
+                  ))}
+                </g>
+              ))}
+            </svg>
+            <figcaption>{p.caption}</figcaption>
+          </figure>
+          <div class="stop-index">
+            <h3>{p.index}</h3>
+            <ol>
+              {routes.flatMap((route) => route.stops.map((stop) => (
+                <li><a href={`#stop-${stop.id}`} style={`--route: ${route.color}`}>
+                  <span class="number">{stop.id}</span>{stop.name[index]}
+                </a></li>
+              )))}
+            </ol>
+          </div>
+        </div>
+      </section>
+      <section class="lodging" aria-labelledby="lodging-title">
+        <h2 id="lodging-title">{p.lodging.title}</h2>
+        <p>{p.lodging.visit}</p>
+        <p><strong>{hotelName}</strong></p>
+        <p id="lodging-disclosure">{p.lodging.disclosure}</p>
+        <a class="lodging-cta" href={hotelAffiliateUrl} rel="sponsored noreferrer" aria-describedby="lodging-disclosure">
+          {p.lodging.button}
+        </a>
+        <p><a href="/hoteles-cerca-plaza-de-armas-piura/" hreflang="es-PE">
+          {p.lodging.guide}{lang !== 'es' && p.spanish}
+        </a></p>
+      </section>
+      <section class="itineraries" aria-labelledby="routes-title">
+        <h2 id="routes-title">{p.routeHeading}</h2>
+        {routes.map((route) => (
+          <article id={route.id} style={`--route: ${route.color}`}>
+            <h3>{route.title[index]}</h3>
+            <p class="duration">{route.duration[index]}</p>
+            <p>{route.note[index]}</p>
+            <ol class="stops">
+              {route.stops.map((stop) => (
+                <li id={`stop-${stop.id}`}>
+                  <h4><span class="number">{stop.id}</span>{stop.name[index]}</h4>
+                  <p>{stop.details[index]}</p>
+                  <div class="stop-links">
+                    {stop.slug && (
+                      <a href={stopPath(stop.slug)} hreflang={langTag(stop.slug)}>
+                        {p.local}{lang !== 'es' && langTag(stop.slug) === 'es-PE' && p.spanish}
+                      </a>
+                    )}
+                    <a href={sources[stop.source]} hreflang="es">{p.source}{lang !== 'es' && p.spanish}</a>
+                  </div>
+                </li>
+              ))}
+            </ol>
+          </article>
+        ))}
+      </section>
+      <section class="travel-tips" aria-labelledby="tips-title">
+        <h2 id="tips-title">{p.advice}</h2>
+        {p.tips.map(([heading, body, refs]) => (
+          <section class="tip">
+            <h3>{heading}</h3>
+            <p>{body}</p>
+            <ul class="tip-links">
+              {refs.map((ref) => (
+                <li><a href={sources[ref]} hreflang="es">{planningNames[ref]}</a></li>
+              ))}
+            </ul>
+          </section>
+        ))}
+      </section>
+      <section id="faq" aria-labelledby="faq-title">
+        <h2 id="faq-title">{p.faq}</h2>
+        {p.questions.map(([question, answer]) => (
+          <details><summary>{question}</summary><p>{answer}</p></details>
+        ))}
+      </section>
+      <nav class="related" aria-label={p.home}>
+        <a href="/mapa-plaza-de-armas-piura/" hreflang="es-PE">{p.oldMap}{lang !== 'es' && p.spanish}</a>
+        <a href="/ruta-a-pie-centro-historico-piura/" hreflang="es-PE">{p.oldWalk}{lang !== 'es' && p.spanish}</a>
+        {lang !== 'es' && <a href={p.homeHref} hreflang={locale.tag}>{p.nearby}</a>}
+      </nav>
+    </main>
+    <footer>
+      <div class="shell">
+        <a href="/#privacidad" hreflang="es-PE">{p.privacy}{lang !== 'es' && p.spanish}</a>
+        <a href="/#fuentes" hreflang="es-PE">{p.credits}{lang !== 'es' && p.spanish}</a>
+      </div>
+    </footer>
+  </body>
+</html>
+
+<style>
+  .travel-map { font-size: 1rem; line-height: 1.6; }
+  main { max-width: 68rem; }
+  .map-header { background: #172a20; color: #fffaf1; }
+  .header-inner { min-height: 4.5rem; display: flex; flex-wrap: wrap; gap: .35rem 1.5rem; align-items: center; justify-content: space-between; padding-block: .5rem; }
+  .header-inner img { width: 10rem; height: auto; background: #fffaf1; padding: .2rem .5rem; border-radius: .25rem; }
+  .header-inner nav, .related, footer .shell, .stop-links, .tip-links { display: flex; flex-wrap: wrap; gap: .5rem 1.15rem; }
+  a { text-decoration: underline; text-underline-offset: .2em; }
+  .skip-link { position: absolute; top: .65rem; left: .65rem; z-index: 2; padding: .5rem 1rem; background: #fffaf1; }
+  .skip-link:not(:focus) { clip-path: inset(50%); }
+  .header-inner a[aria-current="page"] { font-weight: 750; }
+  :is(a, summary):focus-visible { outline: 3px solid #a35318; outline-offset: 4px; }
+  .intro { padding-block: clamp(2rem, 7vw, 4.25rem) 1.4rem; }
+  h1, h2 { color: #172a20; font-family: Georgia, 'Times New Roman', serif; line-height: 1.12; }
+  h1 { font-size: clamp(2.1rem, 7vw, 4.5rem); max-width: 21ch; }
+  h2 { font-size: clamp(1.65rem, 4vw, 2.55rem); margin-bottom: .8rem; }
+  h3 { font-size: 1.35rem; font-weight: 750; line-height: 1.25; }
+  p { margin-block: .55rem; max-width: 73ch; }
+  main > section { margin-block: 1.5rem 2.7rem; }
+  .legend { display: flex; flex-wrap: wrap; gap: .4rem 1.3rem; margin-bottom: 1rem; }
+  .legend a { display: inline-flex; min-height: 2.75rem; align-items: center; gap: .5rem; font-weight: 700; }
+  .legend span { width: 1.45rem; border-top: 3px dashed var(--route); }
+  .map-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.25rem; }
+  .map-grid figure { width: min(100%, 25rem); margin: 0; }
+  .schematic { display: block; width: 100%; height: auto; }
+  figcaption { margin-top: .55rem; }
+  .stop-index, .itineraries article { background: #fffaf1; border-radius: .75rem; padding: clamp(.75rem, 2.5vw, 1.55rem); }
+  .stop-index ol, .stops, .tip-links { list-style: none; padding: 0; }
+  .stop-index ol { margin-top: .6rem; }
+  .stop-index a { display: flex; align-items: center; gap: .65rem; min-height: 2.75rem; font-size: 1rem; }
+  .number { flex: 0 0 1.85rem; width: 1.85rem; min-height: 1.85rem; border-radius: 50%; display: inline-grid; place-items: center; background: var(--route); color: #fff; font-size: 1rem; font-weight: 750; text-decoration: none; }
+  .itineraries article { border-inline-start: .32rem solid var(--route); margin-block: 1rem; scroll-margin-top: 1rem; }
+  .duration { font-weight: 700; }
+  .stops li { margin-block: 1.05rem; scroll-margin-top: 1rem; }
+  .stops h4 { font-size: 1.06rem; font-weight: 750; display: flex; align-items: center; gap: .6rem; }
+  .stops li:target { outline: 2px solid var(--route); outline-offset: .3rem; border-radius: .25rem; }
+  .lodging {
+    padding: clamp(.85rem, 3vw, 1.6rem);
+    border: 1px solid #b9ab94;
+    border-radius: .75rem;
+    background: #fffaf1;
+  }
+  .lodging-cta {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    min-height: 64px;
+    width: min(100%, 20rem);
+    margin-block: .45rem;
+    padding: .75rem 1rem;
+    border-radius: .4rem;
+    background: #244433;
+    color: #fffaf1;
+    font-size: 1.125rem;
+    font-weight: 750;
+    text-align: center;
+    overflow-wrap: anywhere;
+  }
+  .lodging-cta:hover { background: #172a20; }
+  @media (max-width: 40rem) {
+    .lodging-cta { width: 100%; }
+  }
+  .tip { margin-block: 1.1rem; }
+  .tip-links { margin-block: .5rem; }
+  details { border-bottom: 1px solid #b9ab94; padding-block: .65rem; }
+  summary { cursor: pointer; font-weight: 700; }
+  .related { margin-block: 2rem; }
+  footer { background: #172a20; color: #fffaf1; padding-block: 1.25rem; }
+  @media (min-width: 48rem) {
+    .map-grid { grid-template-columns: minmax(19rem, 25rem) minmax(0, 1fr); align-items: start; gap: 1.75rem; }
+  }
+</style>

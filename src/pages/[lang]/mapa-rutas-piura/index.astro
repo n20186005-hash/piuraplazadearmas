@@ -1,0 +1,11 @@
+---
+import PiuraTravelMap from '../../../components/PiuraTravelMap.astro';
+import { languages, type MapLanguage } from '../../../data/piura-map';
+
+export function getStaticPaths() {
+  return languages.filter(({ prefix }) => prefix).map(({ lang }) => ({ params: { lang } }));
+}
+
+const lang = Astro.params.lang as MapLanguage;
+---
+<PiuraTravelMap {lang} />

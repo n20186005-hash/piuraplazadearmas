@@ -40,8 +40,13 @@ const html = readFileSync(join(dist, 'index.html'), 'utf8');
 for (const file of files) {
   if (!/\.(html|xml|js|css|txt|json|webmanifest)$/i.test(file)) continue;
   const content = readFileSync(file, 'utf8');
+  // The verified account and its original inert template are allowed in HTML.
+  // Any active script or unrecognized account still matches the ban below.
+  const checked = /\.html$/i.test(file) ? content
+    .replace(/<meta name="google-adsense-account" content="ca-pub-9279583389810634"\s*\/?>/g, '')
+    .replace(/<template data-adsense-disabled(?:="")?>\s*<script async(?:="")? src="https:\/\/pagead2\.googlesyndication\.com\/pagead\/js\/adsbygoogle\.js\?client=ca-pub-9279583389810634" crossorigin="anonymous"><\/script>\s*<\/template>/g, '') : content;
   for (const needle of banned) {
-    if (content.includes(needle)) fail(`Contenido prohibido "${needle}" en ${rel(file)}`);
+    if (checked.includes(needle)) fail(`Contenido prohibido "${needle}" en ${rel(file)}`);
   }
 }
 

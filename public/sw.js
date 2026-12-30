@@ -8,6 +8,11 @@ self.addEventListener('fetch', event => {
   const request = event.request;
   const url = new URL(request.url);
   if(request.method!=='GET'||url.origin!==self.location.origin) return;
+  // Fresh itinerary pages and their exact static-host aliases stay outside both caches.
+  if (/^\/(?:en\/|zh\/)?mapa-rutas-piura(?:\/index\.html|\.html|\/)?$/.test(url.pathname)) {
+    event.respondWith(fetch(request, {cache:'no-store'}));
+    return;
+  }
   if(request.mode==='navigate') {
     event.respondWith((async()=>{
       try {
